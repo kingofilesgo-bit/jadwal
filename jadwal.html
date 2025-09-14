@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Jadwal Pelajaran X TJKT 2</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9f9f9; text-align: center; margin: 20px; }
+    h2 { color: #333; }
+    select, button { padding: 8px; margin: 5px; font-size: 14px; }
+    ul { list-style: none; padding: 0; margin-top: 15px; }
+    li {
+      margin: 6px auto;
+      background: #e3f2fd;
+      padding: 10px;
+      border-radius: 8px;
+      width: 60%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <h2>📚 Jadwal Pelajaran Kelas X TJKT 2</h2>
+
+  <label for="hari">Pilih Hari:</label>
+  <select id="hari">
+    <option>Senin</option>
+    <option>Selasa</option>
+    <option>Rabu</option>
+    <option>Kamis</option>
+    <option>Jumat</option>
+  </select>
+  <button onclick="tampilkan()">Tampilkan</button>
+  <button onclick="aktifkanNotifikasi()">🔔 Aktifkan Pengingat</button>
+
+  <ul id="jadwal"></ul>
+
+  <script>
+    const jadwal = {
+      "Senin": [
+        { jam: "07:00", mapel: "Pendidikan Pancasila dan Kewarganegaraan" },
+        { jam: "08:30", mapel: "Sejarah Indonesia" },
+        { jam: "09:15", mapel: "DPK" },
+        { jam: "12:50", mapel: "Informatika (hingga 15:10)" }
+      ],
+      "Selasa": [
+        { jam: "07:00", mapel: "PJOK" },
+        { jam: "08:30", mapel: "Pendidikan Agama dan Budi Pekerti" },
+        { jam: "12:50", mapel: "Matematika (hingga 14:50)" }
+      ],
+      "Rabu": [
+        { jam: "07:00", mapel: "Bahasa Inggris" },
+        { jam: "08:30", mapel: "DPK" },
+        { jam: "10:00", mapel: "IPAS (hingga 14:50)" }
+      ],
+      "Kamis": [
+        { jam: "07:00", mapel: "Seni Budaya" },
+        { jam: "08:30", mapel: "IPAS" },
+        { jam: "10:00", mapel: "Mulok" },
+        { jam: "12:50", mapel: "DPK (hingga 14:50)" }
+      ],
+      "Jumat": [
+        { jam: "07:00", mapel: "Bahasa Indonesia" },
+        { jam: "08:30", mapel: "DPK (hingga 11:15)" }
+      ]
+    };
+
+    function tampilkan() {
+      let hari = document.getElementById("hari").value;
+      let list = document.getElementById("jadwal");
+      list.innerHTML = "";
+      jadwal[hari].forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = `${item.jam} - ${item.mapel}`;
+        list.appendChild(li);
+      });
+    }
+
+    function aktifkanNotifikasi() {
+      if (!("Notification" in window)) {
+        alert("Browser kamu tidak mendukung notifikasi!");
+        return;
+      }
+
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          alert("Pengingat aktif ✅ Notifikasi akan muncul saat pelajaran dimulai.");
+          setInterval(cekWaktu, 60000); // cek setiap 1 menit
+        }
+      });
+    }
+
+    function cekWaktu() {
+      let hariSekarang = new Date().toLocaleDateString("id-ID", { weekday: "long" });
+      hariSekarang = hariSekarang.charAt(0).toUpperCase() + hariSekarang.slice(1); // kapitalisasi
+
+      if (!jadwal[hariSekarang]) return;
+
+      let jamSekarang = new Date().toTimeString().slice(0,5);
+      jadwal[hariSekarang].forEach(item => {
+        if (jamSekarang === item.jam) {
+          new Notification("⏰ Waktunya Belajar!", {
+            body: `${item.jam} - ${item.mapel}`,
+            icon: "https://img.icons8.com/color/96/school.png"
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
